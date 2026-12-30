@@ -1,3 +1,6 @@
+# Downloaded RISE toolbox
+/deps/RISE-*/
+
 # Generated experiment data and figures.
 # Keep each output directory's .gitignore placeholder in the repository.
 /experiments/**/data/*
@@ -7,9 +10,8 @@
 
 # Comparison logs/figures and archived implementations.
 /report/
-/oldcodes/
 
-# Slurm stdout/stderr and other runtime logs.
+# Runtime logs.
 *.out
 *.err
 *.log
@@ -31,7 +33,7 @@ Thumbs.db
 Desktop.ini
 
 # Benchmark inputs under matrices/ (including *.mat and .gitkeep),
-# MATLAB/shell source files, README.md, and LICENSE are intentionally kept.
+# MATLAB source files, README.md, and LICENSE are intentionally kept.
 # There is no repository-wide *.mat, *.pdf, or *.txt rule, so input data
 # and documentation are not excluded by extension.
 # Ignore rules apply to untracked files; already-tracked files stay tracked.

@@ -58,14 +58,14 @@ for fileNo = fileNo_list
 
     % sketch
     s = 2 * nex;
-    S_mat = sparse_sign(s, n);
+    S_mat = tools.sparse_sign(s, n);
     S = @(Y) S_mat * Y;
 
     alpha = 1.0;
 
     % inner solver: independent GMRES iterations for each correction RHS.
-    % LinSolver = @(Afun, b) myGMRES(Afun, b, inner_maxiter);
-    LinSolver = @(Afun, b) myGMRES_fix(Afun, b);
+    % LinSolver = @(Afun, b) tools.linsolvers.myGMRES(Afun, b, inner_maxiter);
+    LinSolver = @(Afun, b) tools.linsolvers.myGMRES(Afun, b);
 
     % opts
     opts = struct();

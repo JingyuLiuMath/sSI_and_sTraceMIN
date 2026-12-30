@@ -29,7 +29,7 @@ for it_factor = 1 : length(s_factor_list)
                 [X, ~] = qr(randn(N, nex), "econ");
                 W = randn(N, nrhs);
 
-                S_mat = sparse_sign(s, N);
+                S_mat = tools.sparse_sign(s, N);
                 S = @(Y) S_mat * Y;
                 [SX, R] = qr(S(X), 0);
                 X_S = X / R;

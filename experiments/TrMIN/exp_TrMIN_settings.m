@@ -1,11 +1,7 @@
 clear;
 close all;
 
-if ispc || ismac
-    data_path = "./data/";
-elseif isunix
-    data_path = "/scratch/jyliu/sEVP/TrMIN/data/";
-end
+data_path = "./data/";
 if ~isfolder(data_path)
     mkdir(data_path);
 end
@@ -38,8 +34,8 @@ opts = struct();
 opts.tol = 1e-10;
 opts.maxiter = 1000;
 inner_maxiter = 5;
-% LinSolver = @(Afun, b) myGMRES(Afun, b, inner_maxiter);
-LinSolver = @(Afun, b) myGMRES_fix(Afun, b);
+% LinSolver = @(Afun, b) tools.linsolvers.myGMRES(Afun, b, inner_maxiter);
+LinSolver = @(Afun, b) tools.linsolvers.myGMRES(Afun, b);
 
 % nev_func = @(n) min(500, max(100, ceil(n / 100)));
 nev_func = @(n) 100;

@@ -1,11 +1,7 @@
 clear;
 close all;
 
-if ispc || ismac
-    data_path = "./data/";
-elseif isunix
-    data_path = "/scratch/jyliu/sEVP/explore_apply_projection/data/";
-end
+data_path = "./data/";
 if ~isfolder(data_path)
     mkdir(data_path);
 end

@@ -4,19 +4,16 @@ This repo contains code to reproduce the numerical experiments in [1].
 
 [1] Jingyu Liu and Yuqi Liu. Real-arithmetic sketched eigensolvers for symmetric matrices. arXiv:2610.22261.
 
-MATLAB implementations of subspace iteration (SI), TraceMIN (TrMIN), and their sketched variants, sSI and sTrMIN, for computing the smallest eigenpairs of real symmetric positive definite matrices.
+The experiments use the [RISE Toolbox](https://github.com/IzayoiYuuki/RISE) implementations of subspace iteration (SI), TraceMIN (TrMIN), and their sketched variants, sSI and sTrMIN, to compute the smallest eigenpairs of real symmetric positive definite matrices.
 
-The sketched methods use sketch-based basis whitening and an ordered real Schur decomposition of the projected matrix. They finish with Euclidean QR and ordinary Rayleigh–Ritz extraction. This repository contains the four solvers, their shared utilities, and experiments for convergence, runtime, and projection/sketch costs.
+The sketched methods use sketch-based basis whitening and an ordered real Schur decomposition of the projected matrix. They finish with Euclidean QR and ordinary Rayleigh–Ritz extraction. The experiments measure convergence, runtime, and projection/sketch costs.
 
 ## Repository structure
 
 ```text
-src/
-  SI/                        SI and sSI
-  RR/                        RR and sRR
-  TrMIN/                     TrMIN and sTrMIN
-  linearsolvers/             Batched GMRES implementations
-  tools/                     Sketches, residuals, locking, and ordering helpers
+deps/
+  setup_rise.m               Install and load the RISE Toolbox
+  RISE-v1.0.0/               Local toolbox cache created on first use
 matrices/                    Benchmark matrices and FileSVDExp
 test/                        SI/sSI and TrMIN/sTrMIN comparison scripts
 experiments/
@@ -24,22 +21,23 @@ experiments/
   TrMIN/                     TrMIN/sTrMIN experiments, tables, and plots
   explore_apply_projection/  Standard and sketched projection timings
   direct_or_update/          Direct computation versus cached updates
-sbatch/                      Slurm submission scripts
 report/                      Generated comparison logs and figures
-setuppath.m                  Add source, matrices, tests, and experiments to the path
+setuppath.m                  Load RISE, matrices, tests, and experiments
 ```
 
 ## Requirements and setup
 
-Use MATLAB with support for `decomposition`, string arrays, and `exportgraphics`. The Slurm scripts currently request MATLAB R2026a. The solver functions use MATLAB's built-in numerical routines; Slurm and environment modules are needed only for cluster submission.
+RISE requires MATLAB R2022a or later.
 
-Open MATLAB in the repository root and run:
+Run the following command in MATLAB from the repository root.
 
 ```matlab
 setuppath;
 ```
 
-`setuppath` locates the repository from its own file location. Run experiment scripts from their corresponding experiment directories so their relative data and figure paths resolve correctly.
+`setuppath` downloads [RISE v1.0.0](https://github.com/IzayoiYuuki/RISE/tree/v1.0.0) on first use and reuses the cached copy in `deps/RISE-v1.0.0/`. To use an existing checkout, set `RISE_ROOT` to its absolute path (the directory containing `src/`) before running `setuppath`.
+
+Run experiments and plots from the corresponding experiment directory. On all platforms, the scripts read and write MAT files in `./data/` under that directory. For example, SI and sSI use `experiments/SI/data/`.
 
 ## Quick start
 
@@ -70,16 +68,16 @@ Each solver returns an `n`-by-`nev` matrix `X`, an ascending vector of Ritz valu
 
 The soft-locking threshold is `opts.tol / 100` for SI/TrMIN and `opts.alpha * opts.tol / 100` for sSI/sTrMIN.
 
-The sketch must have full column rank on the bases being whitened. For the supplied `sparse_sign(s, n)`, choose `nex <= s <= n`. Keep the same sketch throughout each solve because the sketched methods cache basis and image sketches.
+The sketch must have full column rank on the bases being whitened. For `tools.sparse_sign(s, n)`, choose `nex <= s <= n`. Keep the same sketch throughout each solve because the sketched methods cache basis and image sketches.
 
-`myGMRES_fix` performs five GMRES steps for each right-hand side. To choose another step count, use:
+`tools.linsolvers.myGMRES(Afun, B)` performs five GMRES steps for each right-hand side. Pass a third argument to choose another step count.
 
 ```matlab
 inner_maxiter = 10;
-LinSolver = @(Afun, B) myGMRES(Afun, B, inner_maxiter);
+LinSolver = @(Afun, B) tools.linsolvers.myGMRES(Afun, B, inner_maxiter);
 ```
 
-Changing `inner_maxiter` alone does not change `myGMRES_fix`. A custom correction solver must return `solver_info.t_gmres_orth`, `solver_info.t_gmres_apply`, and `solver_info.t_gmres_solve`, which the outer solvers accumulate.
+The default two-argument call always uses five steps. A custom correction solver must return `solver_info.t_gmres_orth`, `solver_info.t_gmres_apply`, and `solver_info.t_gmres_solve`, which the outer solvers accumulate.
 
 | `info` field | Meaning |
 | --- | --- |

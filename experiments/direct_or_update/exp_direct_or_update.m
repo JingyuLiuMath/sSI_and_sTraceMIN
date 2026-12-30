@@ -30,7 +30,7 @@ for factor = s_factor_list
 
         rng(seed, 'twister');
         X = randn(N, nex);
-        S_mat = sparse_sign(s, N);
+        S_mat = tools.sparse_sign(s, N);
         S = @(Y) S_mat * Y;
 
         [result.t_sx, result.t_ax, result.t_sax] = direct_vs_update(A, S, X);

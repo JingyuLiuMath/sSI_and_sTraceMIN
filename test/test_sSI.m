@@ -57,7 +57,7 @@ for fileNo = fileNo_list
 
     % sketch
     s = 2 * nex;
-    S_mat = sparse_sign(s, n);
+    S_mat = tools.sparse_sign(s, n);
     S = @(Y) S_mat * Y;
 
     alpha = 1.0;

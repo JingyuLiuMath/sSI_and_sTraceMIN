@@ -37,7 +37,7 @@ for it = 1 : length(s_factor_list)
             solver_rng = rng;
 
             % sketch
-            S_mat = sparse_sign(s, N);
+            S_mat = tools.sparse_sign(s, N);
             S = @(Y) S_mat * Y;
 
             % sketched method
